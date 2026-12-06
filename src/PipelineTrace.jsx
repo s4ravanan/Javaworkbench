@@ -1,6 +1,4 @@
-function tokenText(value) {
-  return Array.isArray(value) ? `[${value.join(", ")}]` : String(value);
-}
+import TraceDiagram from "./TraceDiagram.jsx";
 
 export default function PipelineTrace({
   lesson,
@@ -20,24 +18,23 @@ export default function PipelineTrace({
         <h2 id="visual-title">{lesson.view ?? "Pipeline trace"}</h2>
         <span className="step-counter">{step + 1} / {lesson.trace.length}</span>
       </div>
-      <div className="diagram" style={{ "--columns": lesson.stages.length }}>
-        {lesson.stages.map(({ label, detail }, stageIndex) => {
-          const values = current.columns[stageIndex];
-          return (
-            <div className={stageIndex === current.active ? "stage active" : "stage"} key={label}>
-              <strong>{label}</strong>
-              <small>{detail}</small>
-              <div className="tokens" key={step}>
-                {values.length === 0
-                  ? <span className="empty">–</span>
-                  : values.map((value, index) => (
-                    <span className="token" key={index}>{tokenText(value)}</span>
-                  ))}
-              </div>
-            </div>
-          );
-        })}
+      <div className="controls">
+        <div className="control-group">
+          <button type="button" className="quiet" onClick={() => onStep(0)}>Reset</button>
+          <button type="button" className="quiet" aria-pressed={playing} onClick={onTogglePlay}>
+            {playing ? "Pause" : "Play"}
+          </button>
+        </div>
+        <div className="control-group">
+          <button type="button" className="secondary" disabled={step === 0} onClick={() => onStep(step - 1)}>
+            Back
+          </button>
+          <button type="button" className="primary" disabled={finished && !hasNextLesson} onClick={onNext}>
+            {finished ? "Next lesson" : "Next step"}
+          </button>
+        </div>
       </div>
+      <TraceDiagram stages={lesson.stages} current={current} previous={lesson.trace[step - 1]} step={step} />
       <div className="timeline" role="group" aria-label="Jump to a step">
         {lesson.trace.map(({ title }, index) => (
           <button
@@ -54,22 +51,6 @@ export default function PipelineTrace({
       <div className="step-detail" aria-live="polite" aria-atomic="true">
         <h3>{current.title}</h3>
         <p>{current.text}</p>
-      </div>
-      <div className="controls">
-        <div className="control-group">
-          <button type="button" className="quiet" onClick={() => onStep(0)}>Reset</button>
-          <button type="button" className="quiet" aria-pressed={playing} onClick={onTogglePlay}>
-            {playing ? "Pause" : "Play"}
-          </button>
-        </div>
-        <div className="control-group">
-          <button type="button" className="secondary" disabled={step === 0} onClick={() => onStep(step - 1)}>
-            Back
-          </button>
-          <button type="button" className="primary" disabled={finished && !hasNextLesson} onClick={onNext}>
-            {finished ? "Next lesson" : "Next step"}
-          </button>
-        </div>
       </div>
     </section>
   );
