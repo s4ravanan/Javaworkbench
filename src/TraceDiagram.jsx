@@ -90,7 +90,7 @@ function TraceStage({ stage, length, depth, captionInset, stacked, active }) {
 
   return (
     <g className="trace-stage" data-active={active} data-phase={phase} transform={`translate(${x} ${y})`}>
-      <g className="trace-platform">
+      <g className="trace-platform" transform={active ? "translate(0 -6)" : undefined}>
         <Prism length={length} depth={depth} height={platformHeight} />
         <ValueTiles labels={labels} length={length} depth={depth} />
         {note && (
@@ -130,11 +130,6 @@ function TraceArrow({ from, to, flowing, step, stream, stacked }) {
 
 export default function TraceDiagram({ stages, current, previous, step }) {
   const board = useRef(null);
-  const titleId = useId();
-  const descriptionId = useId();
-  const gridId = useId();
-  const fadeId = useId();
-  const maskId = useId();
   const [width, setWidth] = useState(defaultWidth);
 
   useLayoutEffect(() => {
@@ -145,6 +140,20 @@ export default function TraceDiagram({ stages, current, previous, step }) {
     observer.observe(element);
     return () => observer.disconnect();
   }, []);
+
+  return (
+    <div ref={board} className="trace-board">
+      <TraceArtwork stages={stages} current={current} previous={previous} step={step} width={width} />
+    </div>
+  );
+}
+
+export function TraceArtwork({ stages, current, previous, step, width = defaultWidth, title = current.title, standaloneStyle }) {
+  const titleId = useId();
+  const descriptionId = useId();
+  const gridId = useId();
+  const fadeId = useId();
+  const maskId = useId();
 
   const stacked = width < (stages.length === 4 ? 800 : 650);
   const inset = stacked ? 20 : 26;
@@ -169,53 +178,53 @@ export default function TraceDiagram({ stages, current, previous, step }) {
   }).join(" ");
 
   return (
-    <div ref={board} className="trace-board">
-      <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-labelledby={titleId} aria-describedby={descriptionId}>
-        <title id={titleId}>{current.title}</title>
-        <desc id={descriptionId}>{description}</desc>
-        <defs>
-          <pattern id={gridId} width="34" height="34" patternUnits="userSpaceOnUse" patternTransform={`matrix(1 ${slope} ${-foreshortening} ${slope} 0 0)`}>
-            <path className="trace-grid-line" d="M34 0H0V34" />
-          </pattern>
-          <radialGradient id={fadeId}>
-            <stop offset="35%" stopColor="white" />
-            <stop offset="100%" stopColor="white" stopOpacity="0" />
-          </radialGradient>
-          <mask id={maskId}><rect width={width} height={height} fill={`url(#${fadeId})`} /></mask>
-        </defs>
-        <g aria-hidden="true">
-          <rect width={width} height={height} fill={`url(#${gridId})`} mask={`url(#${maskId})`} />
-          {nodes.slice(0, -1).map((node, index) => {
-            const next = nodes[index + 1];
-            const isIncoming = current.active === index + 1;
-            const updatesResult = current.active === index && next.labels.length > 0 && current.result !== previous?.result;
-            const [exitX, exitY] = project(length, stacked ? 0 : depth / 2, stacked ? -platformHeight : 0);
-            const [entryX, entryY] = project(stacked ? length : 0, stacked ? 0 : depth / 2);
-            return (
-              <TraceArrow
-                key={node.label}
-                from={[node.x + exitX, node.y + exitY]}
-                to={[next.x + entryX, next.y + entryY]}
-                flowing={node.labels.length > 0 && (isIncoming || updatesResult)}
-                stream={node.phase === "source"}
-                stacked={stacked}
-                step={step}
-              />
-            );
-          })}
-          {nodes.map((stage, index) => (
-            <TraceStage
-              key={stage.label}
-              stage={stage}
-              length={length}
-              depth={depth}
-              captionInset={stackedMargin + 16}
+    <svg xmlns="http://www.w3.org/2000/svg" width={width} height={height} viewBox={`0 0 ${width} ${height}`} role="img" aria-labelledby={titleId} aria-describedby={descriptionId}>
+      <title id={titleId}>{title}</title>
+      <desc id={descriptionId}>{description}</desc>
+      {standaloneStyle && <style>{standaloneStyle}</style>}
+      <defs>
+        <pattern id={gridId} width="34" height="34" patternUnits="userSpaceOnUse" patternTransform={`matrix(1 ${slope} ${-foreshortening} ${slope} 0 0)`}>
+          <path className="trace-grid-line" d="M34 0H0V34" />
+        </pattern>
+        <radialGradient id={fadeId}>
+          <stop offset="35%" stopColor="white" />
+          <stop offset="100%" stopColor="white" stopOpacity="0" />
+        </radialGradient>
+        <mask id={maskId}><rect width={width} height={height} fill={`url(#${fadeId})`} /></mask>
+      </defs>
+      <g aria-hidden="true">
+        {standaloneStyle && <rect className="trace-background" width={width} height={height} />}
+        <rect width={width} height={height} fill={`url(#${gridId})`} mask={`url(#${maskId})`} />
+        {nodes.slice(0, -1).map((node, index) => {
+          const next = nodes[index + 1];
+          const isIncoming = current.active === index + 1;
+          const updatesResult = current.active === index && next.labels.length > 0 && current.result !== previous?.result;
+          const [exitX, exitY] = project(length, stacked ? 0 : depth / 2, stacked ? -platformHeight : 0);
+          const [entryX, entryY] = project(stacked ? length : 0, stacked ? 0 : depth / 2);
+          return (
+            <TraceArrow
+              key={node.label}
+              from={[node.x + exitX, node.y + exitY]}
+              to={[next.x + entryX, next.y + entryY]}
+              flowing={node.labels.length > 0 && (isIncoming || updatesResult)}
+              stream={node.phase === "source"}
               stacked={stacked}
-              active={index === current.active}
+              step={step}
             />
-          ))}
-        </g>
-      </svg>
-    </div>
+          );
+        })}
+        {nodes.map((stage, index) => (
+          <TraceStage
+            key={stage.label}
+            stage={stage}
+            length={length}
+            depth={depth}
+            captionInset={stackedMargin + 16}
+            stacked={stacked}
+            active={index === current.active}
+          />
+        ))}
+      </g>
+    </svg>
   );
 }

@@ -1,0 +1,24 @@
+.trace-background { fill: var(--stage); }
+.trace-grid-line { fill: none; stroke: var(--line); stroke-width: 1; }
+.trace-stage { --trace-tone: var(--accent); }
+.trace-stage[data-phase="source"] { --trace-tone: var(--trace-source); }
+.trace-stage:is([data-phase="terminal"], [data-phase="result"]) { --trace-tone: var(--success); }
+.trace-platform > polygon { stroke: color-mix(in srgb, var(--trace-tone) 55%, var(--ink)); stroke-width: 1.5; stroke-linejoin: round; }
+.trace-platform > .prism-top { fill: color-mix(in srgb, var(--trace-tone) 9%, var(--surface)); }
+.trace-platform > .prism-front { fill: color-mix(in srgb, var(--trace-tone) 40%, #211b34); }
+.trace-platform > .prism-end { fill: color-mix(in srgb, var(--trace-tone) 63%, #211b34); }
+.trace-stage[data-active="true"] .trace-platform > .prism-top { fill: color-mix(in srgb, var(--trace-tone) 23%, var(--surface)); stroke: var(--trace-tone); stroke-width: 2; }
+.trace-phase { fill: var(--trace-tone); font-size: 11px; font-weight: 700; }
+.trace-label { fill: var(--ink); font-size: 16px; font-weight: 750; }
+.trace-stage[data-active="true"] .trace-label { fill: var(--trace-tone); }
+.trace-type { fill: var(--muted); font: 12px var(--mono); }
+.trace-tile .prism-top { fill: var(--surface); stroke: var(--trace-tone); }
+.trace-tile .prism-front { fill: var(--trace-tone); }
+.trace-tile .prism-end { fill: color-mix(in srgb, var(--trace-tone) 65%, var(--surface)); }
+.trace-tile text { fill: var(--ink); font: 700 13px var(--mono); text-anchor: middle; }
+.trace-vacancy .prism-top { fill: none; stroke: var(--trace-tone); stroke-opacity: .55; stroke-dasharray: 3 3; }
+.trace-vacancy .prism-front, .trace-vacancy .prism-end { display: none; }
+.trace-note { fill: white; font-size: 11px; font-weight: 700; text-anchor: middle; }
+.trace-stream { fill: var(--trace-source); font: 700 12px var(--mono); text-anchor: middle; paint-order: stroke; stroke: var(--stage); stroke-width: 3; }
+.trace-arrow path { fill: none; stroke: var(--muted); stroke-opacity: .62; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.trace-arrow[data-flowing="true"] path { stroke: var(--accent); stroke-opacity: 1; stroke-width: 2.4; }
