@@ -128,7 +128,7 @@ function TraceArrow({ from, to, flowing, step, stream, stacked }) {
   );
 }
 
-export default function TraceDiagram({ stages, current, previous, step }) {
+export default function TraceDiagram({ label, stages, current, previous, step }) {
   const board = useRef(null);
   const [width, setWidth] = useState(defaultWidth);
 
@@ -142,7 +142,7 @@ export default function TraceDiagram({ stages, current, previous, step }) {
   }, []);
 
   return (
-    <div ref={board} className="trace-board">
+    <div ref={board} className="trace-board" role="group" aria-label={label}>
       <TraceArtwork stages={stages} current={current} previous={previous} step={step} width={width} />
     </div>
   );
@@ -155,7 +155,7 @@ export function TraceArtwork({ stages, current, previous, step, width = defaultW
   const fadeId = useId();
   const maskId = useId();
 
-  const stacked = width < (stages.length === 4 ? 800 : 650);
+  const stacked = width < (stages.length === 4 ? 680 : 610);
   const inset = stacked ? 20 : 26;
   const gap = 28;
   const slot = (width - inset * 2) / stages.length;

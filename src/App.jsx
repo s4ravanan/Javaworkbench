@@ -100,28 +100,20 @@ export default function App() {
       <div className="layout">
         <CourseOutline currentLesson={lesson} completed={completed} />
         <main id="workspace" ref={workspace} tabIndex={-1}>
-          <div className="intro">
-            <p className="eyebrow">{lesson.group}</p>
-            <h1>{lesson.title}</h1>
-            <p className="description">{lesson.description}</p>
-          </div>
-          <div className="workgrid">
-            <PipelineTrace
-              key={lesson.id}
-              lesson={lesson}
-              step={step}
-              finished={finished}
-              hasNextLesson={Boolean(nextLesson)}
-              playing={playing}
-              onStep={index => showStep(lesson, index)}
-              onTogglePlay={togglePlay}
-              onNext={advance}
-            />
-            <div className="code-column">
-              <JavaExample key={lesson.id} code={lesson.code} activeLine={current.line} />
-              <CurrentResult result={current.result} finished={finished} />
-            </div>
-          </div>
+          <PipelineTrace
+            key={lesson.id}
+            lesson={lesson}
+            step={step}
+            finished={finished}
+            hasNextLesson={Boolean(nextLesson)}
+            playing={playing}
+            onStep={index => showStep(lesson, index)}
+            onTogglePlay={togglePlay}
+            onNext={advance}
+          >
+            <JavaExample code={lesson.code} activeLine={current.line} />
+            <CurrentResult result={current.result} finished={finished} />
+          </PipelineTrace>
           <KnowledgeCheck quiz={lesson.quiz} answer={answers[lesson.id]} onAnswer={selectAnswer} />
         </main>
       </div>
