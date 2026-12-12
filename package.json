@@ -7,17 +7,26 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "export:diagrams": "node scripts/export-diagrams.mjs"
+    "export:diagrams": "node scripts/export-diagrams.mjs",
+    "lint": "eslint . --max-warnings=0",
+    "security:dependencies": "npm audit --include=dev",
+    "security:code": "semgrep scan --config p/javascript --config p/react --error --strict --metrics off --disable-version-check --exclude node_modules --exclude dist .",
+    "security:secrets": "gitleaks git --redact=100 --log-opts=--all .",
+    "security:secrets:files": "gitleaks dir --redact=100 ."
   },
   "engines": {
-    "node": "^20.19.0 || >=22.12.0"
+    "node": "^20.19.0 || ^22.13.0 || >=24"
   },
   "dependencies": {
     "react": "^19.2.0",
     "react-dom": "^19.2.0"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@vitejs/plugin-react": "^6.0.0",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.0",
     "vite": "^8.0.0"
   }
 }

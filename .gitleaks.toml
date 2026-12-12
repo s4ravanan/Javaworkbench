@@ -1,0 +1,6 @@
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Git metadata, installed dependencies, and build output"
+paths = ['''(^|[\\/])(?:\.git|node_modules|dist)(?:[\\/]|$)''']
